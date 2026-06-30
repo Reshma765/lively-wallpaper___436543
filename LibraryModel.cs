@@ -2,7 +2,7 @@
 
 namespace Lively.Models
 {
-    public partial class LibraryModel : ObservableObject
+    public partial class LibraryModel : ObservableObject, IDownloadable
     {
         [ObservableProperty]
         private bool isSubscribed;

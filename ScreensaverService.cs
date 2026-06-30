@@ -328,6 +328,16 @@ namespace Lively.Services
 
         private async Task ShowPreviewWindowAsScreensaver(LibraryModel model, DisplayMonitor display, int volume)
         {
+            await ShowPreviewWindowAsScreensaver(model, display, display.Bounds, volume, isFullDisplay: true);
+        }
+
+        private async Task ShowPreviewWindowAsScreensaver(LibraryModel model, Rectangle rect, int volume)
+        {
+            await ShowPreviewWindowAsScreensaver(model, displayManager.PrimaryDisplayMonitor, rect, volume, isFullDisplay: false);
+        }
+
+        private async Task ShowPreviewWindowAsScreensaver(LibraryModel model, DisplayMonitor display, Rectangle bounds, int volume, bool isFullDisplay)
+        {
             var window = new WallpaperPreview(
                 model,
                 display,
@@ -336,37 +346,26 @@ namespace Lively.Services
             {
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,
                 BorderThickness = new Thickness(0),
-                WindowStyle = WindowStyle.None,
-                ResizeMode = ResizeMode.NoResize,
                 Topmost = true,
             };
             window.Show();
-            window.NativeMove(display.Bounds);
-            window.WindowState = WindowState.Maximized;
-            await window.LoadWallpaperAsync();
-            window.SetWallpaperVolume(volume);
 
-            screensaverWindows.Add(window);
-        }
-
-        private async Task ShowPreviewWindowAsScreensaver(LibraryModel model, Rectangle rect, int volume)
-        {
-            var window = new WallpaperPreview(model,
-                displayManager.PrimaryDisplayMonitor,
-                userSettings.Settings.ScreensaverArragement,
-                isAutoLoad: false)
+            if (isFullDisplay)
             {
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                BorderThickness = new Thickness(0),
-                Topmost = true,
-            };
-            window.Show();
-            window.NativeResize(rect);
-            window.WindowStyle = WindowStyle.None;
-            window.ResizeMode = ResizeMode.NoResize;
+                window.WindowStyle = WindowStyle.None;
+                window.ResizeMode = ResizeMode.NoResize;
+                window.NativeMove(bounds);
+                window.WindowState = WindowState.Maximized;
+            }
+            else
+            {
+                window.NativeResize(bounds);
+                window.WindowStyle = WindowStyle.None;
+                window.ResizeMode = ResizeMode.NoResize;
+            }
+
             await window.LoadWallpaperAsync();
             window.SetWallpaperVolume(volume);
-
             screensaverWindows.Add(window);
         }
 
@@ -379,22 +378,15 @@ namespace Lively.Services
 
         private void ShowBlankWindowAsScreensaver(DisplayMonitor display)
         {
-            var window = new BlankWindow
-            {
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                BorderThickness = new Thickness(0),
-                WindowStyle = WindowStyle.None,
-                ResizeMode = ResizeMode.NoResize,
-                Topmost = true,
-            };
-            window.Show();
-            window.NativeMove(display.Bounds);
-            window.WindowState = WindowState.Maximized;
-
-            blankWindows.Add(window);
+            ShowBlankWindowAsScreensaver(display.Bounds, isFullDisplay: true);
         }
 
         private void ShowBlankWindowAsScreensaver(Rectangle bounds)
+        {
+            ShowBlankWindowAsScreensaver(bounds, isFullDisplay: false);
+        }
+
+        private void ShowBlankWindowAsScreensaver(Rectangle bounds, bool isFullDisplay)
         {
             var window = new BlankWindow
             {
@@ -403,9 +395,20 @@ namespace Lively.Services
                 Topmost = true,
             };
             window.Show();
-            window.NativeResize(bounds);
-            window.WindowStyle = WindowStyle.None;
-            window.ResizeMode = ResizeMode.NoResize;
+
+            if (isFullDisplay)
+            {
+                window.WindowStyle = WindowStyle.None;
+                window.ResizeMode = ResizeMode.NoResize;
+                window.NativeMove(bounds);
+                window.WindowState = WindowState.Maximized;
+            }
+            else
+            {
+                window.NativeResize(bounds);
+                window.WindowStyle = WindowStyle.None;
+                window.ResizeMode = ResizeMode.NoResize;
+            }
 
             blankWindows.Add(window);
         }

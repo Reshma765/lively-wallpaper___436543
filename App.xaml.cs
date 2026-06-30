@@ -289,7 +289,7 @@ namespace Lively
         private static Models.Enums.AppTheme currentTheme = Models.Enums.AppTheme.Dark;
         public static void ChangeTheme(Models.Enums.AppTheme theme)
         {
-            theme = theme == Models.Enums.AppTheme.Auto ? ThemeUtil.GetWindowsTheme() : theme;
+            theme = Helpers.ThemeHelper.ResolveTheme(theme);
             if (currentTheme == theme)
                 return;
 

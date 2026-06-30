@@ -3,7 +3,7 @@ using Lively.Models.Gallery.API;
 
 namespace Lively.Models
 {
-    public partial class GalleryModel : ObservableObject
+    public partial class GalleryModel : ObservableObject, IDownloadable
     {
         public GalleryModel(WallpaperDto data, bool isInstalled)
         {

@@ -5,6 +5,7 @@ using Lively.Common.Services;
 using Lively.Core;
 using Lively.Core.Display;
 using Lively.Core.Suspend;
+using Lively.Helpers;
 using Lively.Models;
 using Lively.Models.Enums;
 using Lively.Models.Services;
@@ -158,7 +159,7 @@ namespace Lively.Services
 
         public void SetTheme(AppTheme theme)
         {
-            theme = theme == AppTheme.Auto ? ThemeUtil.GetWindowsTheme() : theme;
+            theme = ThemeHelper.ResolveTheme(theme);
             if (currentTheme != null && currentTheme == theme)
                 return;
 
@@ -335,19 +336,7 @@ namespace Lively.Services
 
         private IEnumerable<LibraryModel> GetRandomWallpaper()
         {
-            var dir = new List<string>();
-            string[] folderPaths = {
-                Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallDir),
-                Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallTempDir)
-            };
-            for (int i = 0; i < folderPaths.Count(); i++)
-            {
-                try
-                {
-                    dir.AddRange(Directory.GetDirectories(folderPaths[i], "*", SearchOption.TopDirectoryOnly));
-                }
-                catch { /* TODO */ }
-            }
+            var dir = WallpaperDirectoryHelper.GetWallpaperDirectories(userSettings.Settings.WallpaperDir);
 
             //Fisher-Yates shuffle
             int n = dir.Count;

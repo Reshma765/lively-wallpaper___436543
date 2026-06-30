@@ -4,6 +4,7 @@ using Lively.Common.Factories;
 using Lively.Common.Helpers.Archive;
 using Lively.Common.Helpers.Files;
 using Lively.Common.Services;
+using Lively.Helpers;
 using Lively.Models;
 using Lively.Models.Enums;
 using Lively.Views;
@@ -141,19 +142,7 @@ namespace Lively
             if (fromVersion < new Version(2, 1, 0, 0))
             {
                 // Mpv property file changed in v2.1, delete user data.
-                var dir = new List<string>();
-                string[] folderPaths = {
-                        Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallDir),
-                        Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallTempDir)
-                    };
-                for (int i = 0; i < folderPaths.Count(); i++)
-                {
-                    try
-                    {
-                        dir.AddRange(Directory.GetDirectories(folderPaths[i], "*", SearchOption.TopDirectoryOnly));
-                    }
-                    catch { /* TODO */ }
-                }
+                var dir = WallpaperDirectoryHelper.GetWallpaperDirectories(userSettings.Settings.WallpaperDir);
 
                 for (int i = 0; i < dir.Count; i++)
                 {

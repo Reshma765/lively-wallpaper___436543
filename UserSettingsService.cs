@@ -2,6 +2,7 @@
 using Lively.Common.Helpers.Storage;
 using Lively.Common.Services;
 using Lively.Core.Display;
+using Lively.Helpers;
 using Lively.Models;
 using Lively.Models.Enums;
 using System;
@@ -139,19 +140,18 @@ namespace Lively.Services
 
         private static LivelyMediaPlayer GetAvailableVideoPlayerOrDefault(LivelyMediaPlayer mp)
         {
-            var isAvailable  = mp switch
+            var isAvailable = mp switch
             {
                 LivelyMediaPlayer.libvlc => false, //depreciated
                 LivelyMediaPlayer.libmpv => false, //depreciated
-                LivelyMediaPlayer.wmf => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.WmfPath)),
-                LivelyMediaPlayer.libvlcExt => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.LibVlcPath)),
+                LivelyMediaPlayer.wmf => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.WmfPath),
+                LivelyMediaPlayer.libvlcExt => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.LibVlcPath),
                 LivelyMediaPlayer.libmpvExt => false, //depreciated
-                LivelyMediaPlayer.mpv => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.MpvPath)),
-                LivelyMediaPlayer.vlc => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.VlcPath)),
+                LivelyMediaPlayer.mpv => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.MpvPath),
+                LivelyMediaPlayer.vlc => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.VlcPath),
                 _ => false,
             };
-            // Assume default is always available.
-            return isAvailable ? mp : Constants.AppDefaults.VideoPlayer;
+            return PlayerAvailabilityHelper.GetAvailableOrDefault(mp, isAvailable, Constants.AppDefaults.VideoPlayer);
         }
 
         private static LivelyGifPlayer GetAvailableGifPlayerOrDefault(LivelyGifPlayer gp)
@@ -160,11 +160,11 @@ namespace Lively.Services
             {
                 LivelyGifPlayer.win10Img => false, //xaml island
                 LivelyGifPlayer.libmpvExt => false, //depreciated
-                LivelyGifPlayer.mpv => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.MpvPath)),
-                LivelyGifPlayer.libvlcExt => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.LibVlcPath)),
+                LivelyGifPlayer.mpv => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.MpvPath),
+                LivelyGifPlayer.libvlcExt => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.LibVlcPath),
                 _ => false,
             };
-            return isAvailable ? gp : Constants.AppDefaults.GifPlayer;
+            return PlayerAvailabilityHelper.GetAvailableOrDefault(gp, isAvailable, Constants.AppDefaults.GifPlayer);
         }
 
         private static LivelyPicturePlayer GetAvailablePicturePlayerOrDefault(LivelyPicturePlayer pp)
@@ -173,22 +173,22 @@ namespace Lively.Services
             {
                 LivelyPicturePlayer.picture => false,
                 LivelyPicturePlayer.winApi => false,
-                LivelyPicturePlayer.mpv => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.MpvPath)),
+                LivelyPicturePlayer.mpv => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.MpvPath),
                 LivelyPicturePlayer.wmf => false,
                 _ => false,
             };
-            return isAvailable ? pp : Constants.AppDefaults.PicturePlayer;
+            return PlayerAvailabilityHelper.GetAvailableOrDefault(pp, isAvailable, Constants.AppDefaults.PicturePlayer);
         }
 
         private static LivelyWebBrowser GetAvailableWebPlayerOrDefault(LivelyWebBrowser wp)
         {
             var isAvailable = wp switch
             {
-                LivelyWebBrowser.cef => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.CefSharpPath)),
-                LivelyWebBrowser.webview2 => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Constants.PlayerPartialPaths.WebView2Path)),
+                LivelyWebBrowser.cef => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.CefSharpPath),
+                LivelyWebBrowser.webview2 => PlayerAvailabilityHelper.IsPlayerAvailable(Constants.PlayerPartialPaths.WebView2Path),
                 _ => false,
             };
-            return isAvailable ? wp : Constants.AppDefaults.WebBrowser;
+            return PlayerAvailabilityHelper.GetAvailableOrDefault(wp, isAvailable, Constants.AppDefaults.WebBrowser);
         }
 
         private DisplayMonitor ResolveDisplay(DisplayMonitor current)
