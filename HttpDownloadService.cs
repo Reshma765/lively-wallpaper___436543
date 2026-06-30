@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,13 +19,23 @@ namespace Lively.Common.Services
 
         public async Task DownloadFile(Uri url, string filePath, IProgress<(double downloaded, double total)> progress, CancellationToken cancellationToken)
         {
+            if (url == null)
+                throw new ArgumentNullException(nameof(url));
+
+            if (url.Scheme != Uri.UriSchemeHttps)
+                throw new ArgumentException($"Only HTTPS downloads are permitted, got: {url.Scheme}", nameof(url));
+
+            var fullPath = Path.GetFullPath(filePath);
+            if (fullPath != filePath && !fullPath.Equals(Path.GetFullPath(Path.Combine(".", filePath)), StringComparison.Ordinal))
+                throw new ArgumentException("File path contains potentially unsafe path components.", nameof(filePath));
+
             try
             {
-                var directory = Path.GetDirectoryName(filePath);
+                var directory = Path.GetDirectoryName(fullPath);
                 if (!string.IsNullOrEmpty(directory))
                     Directory.CreateDirectory(directory);
 
-                using var stream = File.Create(filePath);
+                using var stream = File.Create(fullPath);
                 await DownloadFileAsync(url, stream, cancellationToken, (downloadedBytes, totalBytes) =>
                 {
                     var downloadedInMB = Math.Truncate(ByteToMegabyte(downloadedBytes));
@@ -73,6 +84,7 @@ namespace Lively.Common.Services
 
             using var client = httpClientFactory.CreateClient();
             using HttpResponseMessage response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
 
             if (progressCallback != null)
             {

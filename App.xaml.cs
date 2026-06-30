@@ -77,7 +77,8 @@ namespace Lively
                     }
                     catch (Exception e)
                     {
-                        _ = MessageBox.Show($"Failed to communicate with Core:\n{e.Message}", "Lively Wallpaper");
+                        Logger.Error($"Failed to communicate with Core: {e}");
+                        _ = MessageBox.Show("Failed to communicate with running instance.", "Lively Wallpaper");
                     }
                     QuitApp();
                     return;
@@ -126,7 +127,7 @@ namespace Lively
             catch (Exception ex)
             {
                 Logger.Error(ex);
-                MessageBox.Show(ex.ToString(), ex.Message, MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("An error occurred during startup. Please check the log file for details.", "Lively Wallpaper", MessageBoxButton.OK, MessageBoxImage.Error);
                 QuitApp();
                 return;
             }

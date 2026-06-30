@@ -188,7 +188,7 @@ namespace Lively.Services
                 {
                     Logger.Error(e);
                     processUI = null;
-                    _ = MessageBox.Show($"{Properties.Resources.LivelyExceptionGeneral}\nEXCEPTION:\n{e.Message}",
+                    _ = MessageBox.Show(Properties.Resources.LivelyExceptionGeneral,
                         Properties.Resources.TextError,
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);

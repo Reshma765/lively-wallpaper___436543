@@ -127,7 +127,14 @@ namespace Lively.Common.Services
                 (fileName, url) = GithubUtil.GetAssetUrl(gitRelease, $"lively_setup_x86_full");
             }
 
-            return (url is null ? null : new Uri(url), fileName, version);
+            if (url != null)
+            {
+                var uri = new Uri(url);
+                if (uri.Scheme != Uri.UriSchemeHttps)
+                    throw new InvalidOperationException($"Update URL must use HTTPS, got: {uri.Scheme}");
+                return (uri, fileName, version);
+            }
+            return (null, fileName, version);
         }
 
         private static string GetArchSetupString(Architecture arch)
