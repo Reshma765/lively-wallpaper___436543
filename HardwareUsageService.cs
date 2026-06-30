@@ -10,6 +10,7 @@ namespace Lively.Common.Services
 {
     public class HardwareUsageService : IHardwareUsageService
     {
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
         public event EventHandler<HardwareUsageEventArgs> HWMonitor = delegate { };
         private readonly HardwareUsageEventArgs perfData = new HardwareUsageEventArgs();
         private CancellationTokenSource ctsHwMonitor;
@@ -70,9 +71,9 @@ namespace Lively.Common.Services
                                    "Bytes Sent/sec", perfData.NameNetCard);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                //TODO
+                Logger.Error(ex, "Failed to initialize performance counters");
             }
         }
 
@@ -102,9 +103,9 @@ namespace Lively.Common.Services
                             //ctsHwMonitor = null;
                             break;
                         }
-                        catch
+                        catch (Exception ex)
                         {
-                            //todo: log error.
+                            Logger.Error(ex, "Error reading hardware performance counters");
                         }
                         HWMonitor?.Invoke(this, perfData);
                     }
@@ -133,8 +134,9 @@ namespace Lively.Common.Services
                     return cpuCounter.NextValue();
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Warn(ex, "Failed to read CPU usage");
                 return 0f;
             }
         }
@@ -149,8 +151,9 @@ namespace Lively.Common.Services
                     return memCounter.NextValue();
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Warn(ex, "Failed to read memory usage");
                 return 0f;
             }
         }
@@ -189,8 +192,9 @@ namespace Lively.Common.Services
                     result += x.NextValue();
                 });
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Warn(ex, "Failed to read GPU usage");
                 result = 0f;
             }
             finally
@@ -220,8 +224,9 @@ namespace Lively.Common.Services
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Warn(ex, "Failed to read network usage");
                 return Tuple.Create(0f, 0f);
             }
         }
@@ -234,7 +239,10 @@ namespace Lively.Common.Services
                 var category = new PerformanceCounterCategory("Network Interface");
                 result.AddRange(category.GetInstanceNames());
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Failed to enumerate network cards");
+            }
             return result;
         }
 

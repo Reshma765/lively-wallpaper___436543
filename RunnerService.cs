@@ -291,7 +291,10 @@ namespace Lively.Services
                     {
                         processUI?.Kill();
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Logger.Warn(ex, "Failed to kill UI process during dispose");
+                    }
                 }
 
                 // TODO: free unmanaged resources (unmanaged objects) and override finalizer

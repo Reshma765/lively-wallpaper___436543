@@ -11,6 +11,7 @@ namespace Lively.Common.Services
 {
     public class NpsmNowPlayingService : INowPlayingService
     {
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
         public event EventHandler<NowPlayingEventArgs> NowPlayingTrackChanged;
 
         private static readonly bool isWindows11_OrGreater = Environment.OSVersion.Version.Build >= 22000;
@@ -111,7 +112,7 @@ namespace Lively.Common.Services
                     }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine(ex);
+                        Logger.Error(ex, "Failed to update now playing media information");
                     }
                 }
             }

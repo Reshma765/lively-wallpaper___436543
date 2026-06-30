@@ -44,7 +44,10 @@ namespace Lively
                 FileUtil.EmptyDirectory(Constants.CommonPaths.CefRootCacheDir);
                 FileUtil.EmptyDirectory(Constants.CommonPaths.ScreenshotDir);
             }
-            catch { /* Nothing to do */ }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Failed to clean temporary files");
+            }
         }
 
         private void CreateRequiredDirectories()
@@ -128,7 +131,10 @@ namespace Lively
                 if (File.Exists(livelyPropertyLocPath))
                     File.Copy(livelyPropertyLocPath, Path.Combine(Constants.CommonPaths.TempVideoDir, "LivelyProperties.loc.json"), true);
             }
-            catch { /* Nothing to do */ }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Failed to copy default wallpaper property files");
+            }
         }
 
         private void MigrateFromOlderVersions()
@@ -152,7 +158,10 @@ namespace Lively
                     {
                         dir.AddRange(Directory.GetDirectories(folderPaths[i], "*", SearchOption.TopDirectoryOnly));
                     }
-                    catch { /* TODO */ }
+                    catch (Exception ex)
+                    {
+                        Logger.Warn(ex, "Failed to enumerate wallpaper directories for migration: {0}", folderPaths[i]);
+                    }
                 }
 
                 for (int i = 0; i < dir.Count; i++)
@@ -168,7 +177,10 @@ namespace Lively
                                 Directory.Delete(wallpaperDataFolder, true);
                         }
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Logger.Warn(ex, "Failed to migrate wallpaper data for: {0}", dir[i]);
+                    }
                 }
             }
 

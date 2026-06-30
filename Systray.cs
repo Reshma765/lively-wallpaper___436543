@@ -24,6 +24,7 @@ namespace Lively.Services
 {
     public class Systray : ISystray
     {
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
         private readonly Dictionary<TrayMenuItem, ToolStripMenuItem> trayMenuItems = [];
         private readonly static Icon appIcon = Properties.Icons.appicon;
         private readonly static Icon appIconGrey = Properties.Icons.appicon_grey;
@@ -346,7 +347,10 @@ namespace Lively.Services
                 {
                     dir.AddRange(Directory.GetDirectories(folderPaths[i], "*", SearchOption.TopDirectoryOnly));
                 }
-                catch { /* TODO */ }
+                catch (Exception ex)
+                {
+                    Logger.Warn(ex, "Failed to enumerate wallpaper directories: {0}", folderPaths[i]);
+                }
             }
 
             //Fisher-Yates shuffle
@@ -367,7 +371,10 @@ namespace Lively.Services
                 {
                     libItem = wallpaperLibraryFactory.CreateFromDirectory(dir[i]);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Logger.Warn(ex, "Failed to create library model from directory: {0}", dir[i]);
+                }
 
                 if (libItem != null)
                 {

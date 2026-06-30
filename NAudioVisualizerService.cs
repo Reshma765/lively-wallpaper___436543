@@ -14,6 +14,7 @@ namespace Lively.Common.Services
     //MIT License Copyright (c) 2019 Erwan Le Gloannec.
     public class NAudioVisualizerService : IAudioVisualizerService, IMMNotificationClient
     {
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
         public event EventHandler<double[]> AudioDataAvailable;
 
         private readonly int maxSample = 128;
@@ -29,7 +30,7 @@ namespace Lively.Common.Services
             var HRESULT = deviceEnum.RegisterEndpointNotificationCallback(this);
             if (HRESULT != 0)
             {
-                Debug.WriteLine("Failed to register audio device notifications.");
+                Logger.Warn("Failed to register audio device notifications, HRESULT: {0}", HRESULT);
             }
         }
 
@@ -42,7 +43,7 @@ namespace Lively.Common.Services
                 capture?.StartRecording();
             }
             catch (Exception ex) {
-                Debug.WriteLine($"Failed to initialize audio visualizer: {ex.Message}");
+                Logger.Error(ex, "Failed to initialize audio visualizer");
             }
         }
 
@@ -91,7 +92,7 @@ namespace Lively.Common.Services
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Failed to process audio data: {ex.Message}");
+                Logger.Error(ex, "Failed to process audio data");
             }
         }
 
@@ -129,29 +130,29 @@ namespace Lively.Common.Services
                 }
                 catch (Exception e)
                 {
-                    Debug.WriteLine($"Failed to update WasapiLoopbackCapture device: {e.Message}");
+                    Logger.Error(e, "Failed to update WasapiLoopbackCapture device");
                 }
             }
         }
 
         public void OnDeviceStateChanged(string deviceId, DeviceState newState)
         {
-            Debug.WriteLine($"Device state changed: Device Id -> {deviceId} State -> {newState}");
+            Logger.Info("Audio device state changed: Device Id -> {0} State -> {1}", deviceId, newState);
         }
 
         public void OnDeviceAdded(string pwstrDeviceId)
         {
-            Debug.WriteLine($"Device added: {pwstrDeviceId}");
+            Logger.Info("Audio device added: {0}", pwstrDeviceId);
         }
 
         public void OnDeviceRemoved(string deviceId)
         {
-            Debug.WriteLine($"Device removed: {deviceId}");
+            Logger.Info("Audio device removed: {0}", deviceId);
         }
 
         public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key)
         {
-            Debug.WriteLine($"Property Value Changed: formatId -> {key.formatId}  propertyId -> {key.propertyId}");
+            Logger.Debug("Audio device property changed: formatId -> {0}  propertyId -> {1}", key.formatId, key.propertyId);
         }
 
         public void Dispose()
@@ -169,9 +170,9 @@ namespace Lively.Common.Services
                 using var enumerator = new MMDeviceEnumerator();
                 return enumerator.GetDevice(id);
             }
-            catch
+            catch (Exception ex)
             {
-                // device not found or unavailable
+                Logger.Warn(ex, "Audio device not found or unavailable: {0}", id);
                 return null;
             }
         }

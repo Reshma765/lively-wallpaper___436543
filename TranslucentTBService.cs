@@ -251,7 +251,10 @@ namespace Lively.Services
                             mutex?.Dispose();
                         }
                     }
-                    catch { } //skipping
+                    catch (Exception ex)
+                    {
+                        Logger.Warn(ex, "Failed to check mutex for incompatible program: {0}", item.Key);
+                    }
                 }
                 else
                 {
@@ -263,7 +266,10 @@ namespace Lively.Services
                             return item.Key;
                         }
                     }
-                    catch { } //skipping
+                    catch (Exception ex)
+                    {
+                        Logger.Warn(ex, "Failed to check process for incompatible program: {0}", item.Key);
+                    }
                 }
             }
             return null;

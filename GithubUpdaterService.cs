@@ -10,6 +10,7 @@ namespace Lively.Common.Services
 {
     public sealed class GithubUpdaterService : IAppUpdaterService
     {
+        private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
         //in milliseconds
         private readonly int fetchDelayError = 30 * 60 * 1000; //30min
         private readonly int fetchDelayRepeat = 12 * 60 * 60 * 1000; //12hr
@@ -94,7 +95,7 @@ namespace Lively.Common.Services
             }
             catch (Exception e)
             {
-                Debug.WriteLine("Update fetch error:" + e.ToString());
+                Logger.Error(e, "Failed to check for application updates");
                 Status = AppUpdateStatus.error;
             }
             LastCheckTime = DateTime.Now;
